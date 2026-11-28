@@ -67,6 +67,9 @@ button{font:inherit;cursor:pointer}
 .star svg{width:26px;height:26px;fill:#fff6dc;filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 12px rgba(255,200,97,.9));transition:transform .3s;animation:tw 2.8s ease-in-out infinite}
 .star:nth-child(3n) svg{animation-delay:-1s}.star:nth-child(3n+1) svg{animation-delay:-2s}
 @keyframes tw{50%{opacity:.75;transform:scale(.88)}}
+.mini{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;background:none;border:0;padding:0}
+.mini::after{content:'';position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px;border-radius:50%;background:#e8ecff;box-shadow:0 0 6px 1px rgba(220,228,255,.7);animation:tw 3.5s ease-in-out infinite;animation-delay:var(--d)}
+.mini:focus-visible{outline:2px solid var(--rose);border-radius:50%}
 .star:hover svg{transform:scale(1.3) rotate(15deg)}
 .star.seen svg{fill:var(--rose);filter:drop-shadow(0 0 8px rgba(255,143,177,.8))}
 .reason{min-height:5.5em;max-width:30em;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:18px 24px;font-size:19px;display:flex;align-items:center;justify-content:center}
@@ -138,8 +141,8 @@ button{font:inherit;cursor:pointer}
 </section>
 
 <section class="band locked" id="s4">
-  <h2>A sky full of reasons</h2>
-  <p class="sub">Every star is one reason I'm crazy about you. Tap them all. Yes, all of them.</p>
+  <h2>A few reasons, out of countless</h2>
+  <p class="sub">The whole sky is full of them. I only had time to write down a few. Tap the bright ones, then try any other star.</p>
   <div class="field" id="field"></div>
   <div class="reason" id="reason" aria-live="polite">Tap a star ✦</div>
   <div class="count" id="count"></div>
@@ -177,7 +180,7 @@ const LETTER = [
 const REASONS = [
   "Your laugh. I would embarrass myself in public daily just to hear it.",
   "You remember the tiniest things I say, which is honestly a little terrifying.",
-  "You make Thane sound like Paris, and I'm starting to believe it.",
+  "You can make the most ordinary plan sound like the best idea anyone's ever had.",
   "You're the first person I want to tell everything to. Even the boring stuff. Especially the boring stuff.",
   "You can win any argument with one look. I've stopped trying. I've accepted my fate.",
   "Your 'good morning' texts have more power over my mood than my coffee.",
@@ -369,14 +372,24 @@ $('toSky').addEventListener('click', () => reveal('s4'));
 /* 4. stars */
 const POS = [[12,22],[30,12],[50,26],[70,10],[88,24],[20,52],[42,58],[62,46],[82,56],[10,82],[52,84],[86,82]];
 const field = $('field'), seen = new Set();
-field.innerHTML = REASONS.map((_, i) => `<button class="star" style="left:${POS[i][0]}%;top:${POS[i][1]}%" data-i="${i}" aria-label="Reason ${i + 1}"><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.6l-6.4 3.5 1.4-7.1-5.3-5 7.2-.9z"/></svg></button>`).join('');
-const updCount = () => $('count').textContent = `${seen.size} of ${REASONS.length} found`;
+const MORE = [
+  "This one's a reason too. I just ran out of space to write it down.",
+  "Also a reason. Too many to list, honestly.",
+  "Yep, another one. I could keep going all night.",
+  "This star is just here for you. Like most of the good things lately.",
+  "Unwritten reason. Ask me in person and I'll tell you."
+];
+const MINI = Array.from({length: 34}, (_, i) => [((i * 37) % 97) + 1.5, ((i * 53) % 91) + 4]);
+field.innerHTML = MINI.map((p, i) => `<button class="mini" style="left:${p[0]}%;top:${p[1]}%;--d:${(i % 7) * .4}s" data-m="${i % MORE.length}" aria-label="Another star"></button>`).join('') + REASONS.map((_, i) => `<button class="star" style="left:${POS[i][0]}%;top:${POS[i][1]}%" data-i="${i}" aria-label="Reason ${i + 1}"><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.6l-6.4 3.5 1.4-7.1-5.3-5 7.2-.9z"/></svg></button>`).join('');
+const updCount = () => $('count').textContent = `${seen.size} of the ${REASONS.length} I managed to write down`;
 updCount();
 field.addEventListener('click', e => {
+  const mini = e.target.closest('.mini');
+  if (mini) { $('reason').textContent = MORE[+mini.dataset.m]; return; }
   const b = e.target.closest('.star'); if (!b) return;
   const i = +b.dataset.i; b.classList.add('seen'); seen.add(i);
   $('reason').textContent = REASONS[i]; updCount();
-  if (seen.size === REASONS.length) { $('count').textContent = 'All 12. And there are a million more where these came from.'; burst(90); show('toGifts'); }
+  if (seen.size === REASONS.length) { $('count').textContent = 'That\'s all I could fit. The rest of the sky is still yours to count.'; burst(90); show('toGifts'); }
   else if (seen.size >= 6) show('toGifts');
 });
 $('toGifts').addEventListener('click', () => reveal('s5'));
