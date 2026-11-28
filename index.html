@@ -100,6 +100,10 @@ main>section:not(.locked){animation:enter .8s ease-out}
 .back small{font-size:14px}
 @media(max-width:600px){.coupons{grid-template-columns:minmax(0,1fr);max-width:320px}.coupon{aspect-ratio:5/3}}
 
+.cd{display:flex;gap:clamp(10px,3vw,22px);justify-content:center;flex-wrap:wrap}
+.cd div{min-width:74px;padding:14px 10px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.cd b{display:block;font-family:"Yeseva One",serif;font-weight:400;font-size:clamp(32px,8vw,44px);line-height:1.1;color:var(--gold);font-variant-numeric:tabular-nums}
+.cd span{font-size:13px;color:var(--soft)}
 .big{font-size:clamp(46px,11vw,96px);color:var(--gold)}
 .note{font-size:13px;color:var(--soft);opacity:.7}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
@@ -109,6 +113,15 @@ main>section:not(.locked){animation:enter .8s ease-out}
 <canvas id="sky"></canvas>
 <canvas id="confetti"></canvas>
 <main>
+
+<section class="band locked" id="s0">
+  <svg viewBox="0 0 120 120" width="110" height="110" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="#ffc861" stroke-opacity=".35" stroke-width="2"/><path d="M60 22a38 38 0 1 0 26 66 30 30 0 1 1-26-66z" fill="#fff6dc"/></svg>
+  <p class="hint">Hello, Vinita</p>
+  <h1>Not yet…</h1>
+  <p class="sub">Something special is waiting for you here. It opens on the 3rd of December.</p>
+  <div class="cd" id="cd" aria-live="polite"></div>
+  <p class="hint">Come back then. No peeking. 🙂</p>
+</section>
 
 <section class="band" id="s1">
   <p class="hint">Something came for you today, Vinita</p>
@@ -327,6 +340,20 @@ const tick = () => {
 
 const reveal = id => { document.querySelectorAll('main>section').forEach(x => x.classList.toggle('locked', x.id !== id)); window.scrollTo(0, 0); };
 const show = id => $(id).classList.remove('locked');
+
+/* 0. locked until 3 Dec 2026, 00:00 IST (add #preview to the link to bypass) */
+const OPEN_AT = Date.UTC(2026, 11, 2, 18, 30);
+if (Date.now() < OPEN_AT && location.hash !== '#preview') {
+  reveal('s0');
+  const pad = n => String(n).padStart(2, '0');
+  const tickCd = () => {
+    const ms = OPEN_AT - Date.now();
+    if (ms <= 0) { clearInterval(cdTimer); reveal('s1'); return; }
+    const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, sec = Math.floor(ms / 1e3) % 60;
+    $('cd').innerHTML = [[d, 'days'], [pad(h), 'hours'], [pad(m), 'minutes'], [pad(sec), 'seconds']].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
+  };
+  const cdTimer = setInterval(tickCd, 1000); tickCd();
+}
 
 /* 1. envelope: flap opens, letter slides out */
 $('env').addEventListener('click', () => {
