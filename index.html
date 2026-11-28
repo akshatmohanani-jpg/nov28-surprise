@@ -14,7 +14,7 @@
    PICTURE: each chapter is one large drawn object (envelope, cake, star sky, coupons)
    COLOUR and TYPE: deep midnight indigo field, rose support, warm candle-gold accent; Yeseva One titles, Caveat handwriting, Nunito body
    LAYOUT: one centred column of full-bleed chapters, each unlocked by the one before */
-:root{color-scheme:dark;--bg:#120e2e;--bg2:#1c1645;--ink:#f6f1ff;--soft:#c9bfe8;--rose:#ff8fb1;--gold:#ffc861;--paper:#fff8ee;--paperInk:#3a2a4a}
+:root{color-scheme:dark;--bg:#04050d;--bg2:#0e1030;--ink:#f6f1ff;--soft:#c9bfe8;--rose:#ff8fb1;--gold:#ffc861;--paper:#fff8ee;--paperInk:#3a2a4a}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
@@ -62,9 +62,11 @@ button{font:inherit;cursor:pointer}
 #wish{min-height:1.6em;font-family:Caveat,cursive;font-size:30px;color:var(--gold)}
 
 /* stars */
-.field{position:relative;width:min(94vw,760px);height:min(70vw,420px);min-height:300px;border-radius:24px;background:radial-gradient(ellipse at 50% 120%,#3b2a7a 0%,var(--bg2) 55%,transparent 80%)}
+.field{position:relative;width:min(94vw,760px);height:min(70vw,420px);min-height:300px;border-radius:24px;background:radial-gradient(ellipse at 50% 110%,rgba(80,60,150,.28) 0%,rgba(14,16,48,.35) 55%,transparent 80%)}
 .star{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;background:none;border:0;padding:0;display:grid;place-items:center}
-.star svg{width:26px;height:26px;fill:var(--gold);filter:drop-shadow(0 0 8px rgba(255,200,97,.8));transition:transform .3s}
+.star svg{width:26px;height:26px;fill:#fff6dc;filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 12px rgba(255,200,97,.9));transition:transform .3s;animation:tw 2.8s ease-in-out infinite}
+.star:nth-child(3n) svg{animation-delay:-1s}.star:nth-child(3n+1) svg{animation-delay:-2s}
+@keyframes tw{50%{opacity:.75;transform:scale(.88)}}
 .star:hover svg{transform:scale(1.3) rotate(15deg)}
 .star.seen svg{fill:var(--rose);filter:drop-shadow(0 0 8px rgba(255,143,177,.8))}
 .reason{min-height:5.5em;max-width:30em;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:18px 24px;font-size:19px;display:flex;align-items:center;justify-content:center}
@@ -192,26 +194,94 @@ const GIFTS = [
   {t:"Unlimited 'you were right' card", d:"Valid forever. Redeemable in any argument. I'll regret this."}
 ];
 
-/* background stars */
+/* background: realistic night sky */
 const sky = $('sky'), sc = sky.getContext('2d');
-let dots = [];
-const sizeSky = () => {
-  sky.width = innerWidth * devicePixelRatio; sky.height = innerHeight * devicePixelRatio;
-  dots = Array.from({length: Math.round(innerWidth * innerHeight / 9000)}, () => ({
-    x: Math.random() * sky.width, y: Math.random() * sky.height,
-    r: (Math.random() * 1.3 + .3) * devicePixelRatio, p: Math.random() * 6.28
-  }));
-};
-const drawSky = t => {
-  sc.clearRect(0, 0, sky.width, sky.height);
-  for (const d of dots) {
-    sc.globalAlpha = .35 + .4 * Math.sin(t / 900 + d.p) ** 2;
-    sc.fillStyle = '#fff'; sc.beginPath(); sc.arc(d.x, d.y, d.r, 0, 6.28); sc.fill();
+const base = document.createElement('canvas'), bc = base.getContext('2d');
+let twinklers = [], shooters = [], W = 0, H = 0, DPR = 1, lastShoot = 0;
+const STAR_TINTS = ['#9bb0ff', '#aabfff', '#cad7ff', '#f8f7ff', '#fff4ea', '#ffe8c8', '#ffd2a1'];
+const rnd = (a, b) => a + Math.random() * (b - a);
+const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+const buildSky = () => {
+  DPR = Math.min(devicePixelRatio || 1, 2);
+  W = sky.width = base.width = innerWidth * DPR;
+  H = sky.height = base.height = innerHeight * DPR;
+  /* deep sky gradient with a faint city glow at the horizon */
+  const g = bc.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#04050d'); g.addColorStop(.55, '#0a0c22'); g.addColorStop(.85, '#16133a'); g.addColorStop(1, '#2a1a45');
+  bc.fillStyle = g; bc.fillRect(0, 0, W, H);
+  /* milky way band: diagonal, built from soft clouds, dust lanes and dense faint stars */
+  const ang = -0.55, cx = W * .5, cy = H * .48, len = Math.hypot(W, H), band = Math.min(W, H) * .22;
+  const ux = Math.cos(ang), uy = Math.sin(ang), nx = -uy, ny = ux;
+  bc.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 70; i++) {
+    const t = rnd(-.55, .55) * len, o = gauss() * band * .6;
+    const x = cx + ux * t + nx * o, y = cy + uy * t + ny * o, r = rnd(.4, 1.1) * band;
+    const cg = bc.createRadialGradient(x, y, 0, x, y, r);
+    const hue = Math.random() < .25 ? '120,90,170' : Math.random() < .5 ? '150,160,210' : '210,190,180';
+    cg.addColorStop(0, `rgba(${hue},${rnd(.035, .08)})`); cg.addColorStop(1, 'rgba(0,0,0,0)');
+    bc.fillStyle = cg; bc.fillRect(x - r, y - r, r * 2, r * 2);
   }
-  if (!reduce) requestAnimationFrame(drawSky);
+  bc.globalCompositeOperation = 'source-over';
+  for (let i = 0; i < 26; i++) {
+    const t = rnd(-.5, .5) * len, o = gauss() * band * .25;
+    const x = cx + ux * t + nx * o, y = cy + uy * t + ny * o, r = rnd(.15, .45) * band;
+    const dg = bc.createRadialGradient(x, y, 0, x, y, r);
+    dg.addColorStop(0, `rgba(4,5,13,${rnd(.25, .5)})`); dg.addColorStop(1, 'rgba(4,5,13,0)');
+    bc.fillStyle = dg; bc.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  const area = innerWidth * innerHeight;
+  /* dust of faint stars concentrated in the band */
+  for (let i = 0; i < area / 120; i++) {
+    const t = rnd(-.6, .6) * len, o = gauss() * band;
+    const x = cx + ux * t + nx * o, y = cy + uy * t + ny * o;
+    bc.fillStyle = `rgba(230,235,255,${rnd(.08, .35)})`;
+    bc.fillRect(x, y, DPR * rnd(.4, .9), DPR * rnd(.4, .9));
+  }
+  /* field stars: many faint, few bright (magnitude-like distribution) */
+  twinklers = [];
+  for (let i = 0; i < area / 300; i++) {
+    const m = Math.random() ** 3.2, x = Math.random() * W, y = Math.random() * H * .96;
+    const r = (.35 + m * 1.6) * DPR, a = .25 + m * .75, col = STAR_TINTS[Math.floor(Math.random() * STAR_TINTS.length)];
+    if (m > .62) { twinklers.push({x, y, r, a, col, p: rnd(0, 6.28), s: rnd(.6, 1.6)}); continue; }
+    bc.globalAlpha = a; bc.fillStyle = col; bc.beginPath(); bc.arc(x, y, r, 0, 6.28); bc.fill();
+  }
+  bc.globalAlpha = 1;
+  draw(performance.now());
 };
-sizeSky(); requestAnimationFrame(drawSky);
-const skyRO = new ResizeObserver(sizeSky); skyRO.observe(document.body);
+const drawStar = (st, alpha) => {
+  const halo = sc.createRadialGradient(st.x, st.y, 0, st.x, st.y, st.r * 3.2);
+  halo.addColorStop(0, st.col); halo.addColorStop(.18, st.col + '55'); halo.addColorStop(1, st.col + '00');
+  sc.globalAlpha = alpha; sc.fillStyle = halo;
+  sc.beginPath(); sc.arc(st.x, st.y, st.r * 3.2, 0, 6.28); sc.fill();
+  if (st.r > 1.85 * DPR) { /* soft diffraction spikes on the brightest */
+    sc.strokeStyle = st.col; sc.lineWidth = .6 * DPR; sc.globalAlpha = alpha * .22;
+    sc.beginPath(); sc.moveTo(st.x - st.r * 5, st.y); sc.lineTo(st.x + st.r * 5, st.y);
+    sc.moveTo(st.x, st.y - st.r * 5); sc.lineTo(st.x, st.y + st.r * 5); sc.stroke();
+  }
+};
+const draw = t => {
+  sc.globalAlpha = 1; sc.drawImage(base, 0, 0);
+  for (const st of twinklers) drawStar(st, st.a * (reduce ? .9 : .7 + .3 * Math.sin(t / 1000 * st.s + st.p)));
+  if (!reduce) {
+    if (t - lastShoot > 6000 && Math.random() < .01) {
+      lastShoot = t;
+      shooters.push({x: rnd(.1, .9) * W, y: rnd(0, .4) * H, vx: rnd(-1, 1) > 0 ? 14 * DPR : -14 * DPR, vy: 6 * DPR, life: 0});
+    }
+    shooters = shooters.filter(m => m.life < 45);
+    for (const m of shooters) {
+      m.x += m.vx; m.y += m.vy; m.life++;
+      const tail = sc.createLinearGradient(m.x, m.y, m.x - m.vx * 8, m.y - m.vy * 8);
+      tail.addColorStop(0, 'rgba(255,255,255,.9)'); tail.addColorStop(1, 'rgba(255,255,255,0)');
+      sc.globalAlpha = 1 - m.life / 45; sc.strokeStyle = tail; sc.lineWidth = 1.6 * DPR;
+      sc.beginPath(); sc.moveTo(m.x, m.y); sc.lineTo(m.x - m.vx * 8, m.y - m.vy * 8); sc.stroke();
+    }
+  }
+  sc.globalAlpha = 1;
+};
+const loop = t => { draw(t); requestAnimationFrame(loop); };
+let rT; const skyRO = new ResizeObserver(() => { clearTimeout(rT); rT = setTimeout(buildSky, 150); });
+skyRO.observe(document.documentElement);
+buildSky(); if (!reduce) requestAnimationFrame(loop);
 
 /* confetti */
 const cf = $('confetti'), cc = cf.getContext('2d');
