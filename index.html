@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Happy Birthday, Vinita</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Caveat:wght@500;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender, quiet, a little playful — a private letter, not a party flyer
+   IDEA: a birthday night: a sealed envelope, a cake, a sky full of reasons, gifts to unwrap
+   PICTURE: each chapter is one large drawn object (envelope, cake, star sky, coupons)
+   COLOUR and TYPE: deep midnight indigo field, rose support, warm candle-gold accent; Yeseva One titles, Caveat handwriting, Nunito body
+   LAYOUT: one centred column of full-bleed chapters, each unlocked by the one before */
+:root{color-scheme:dark;--bg:#120e2e;--bg2:#1c1645;--ink:#f6f1ff;--soft:#c9bfe8;--rose:#ff8fb1;--gold:#ffc861;--paper:#fff8ee;--paperInk:#3a2a4a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:50;pointer-events:none}
+main{position:relative;z-index:1}
+.band{min-height:100svh;padding:clamp(40px,6vw,80px) max(5vw,18px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:22px}
+.locked{display:none}
+h1,h2{font-family:"Yeseva One",Georgia,serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,9vw,72px)}
+h2{font-size:clamp(32px,6vw,48px)}
+.sub{color:var(--soft);max-width:34em;margin:0}
+.hint{font-size:14px;color:var(--soft);letter-spacing:.02em}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--gold);color:#2a1a08;border:0;border-radius:999px;padding:12px 28px;min-height:48px;font-weight:800;box-shadow:0 8px 24px rgba(255,200,97,.25);transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn:focus-visible,.star:focus-visible,.coupon:focus-visible,.candle:focus-visible,#env:focus-visible{outline:3px solid var(--rose);outline-offset:4px}
+.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--soft);box-shadow:none}
+
+/* envelope */
+#env{background:none;border:0;padding:0;width:min(86vw,420px);aspect-ratio:3/2;position:relative;perspective:900px}
+#env svg{width:100%;height:100%;overflow:visible}
+#flap{transform-origin:50% 0;transition:transform .9s cubic-bezier(.5,0,.2,1)}
+#env.open #flap{transform:rotateX(180deg)}
+#env.open #seal{opacity:0;transition:opacity .3s}
+.float{animation:bob 3.5s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px)}}
+
+/* letter */
+.letter{background:var(--paper);color:var(--paperInk);width:min(92vw,620px);padding:clamp(26px,5vw,48px);border-radius:6px;text-align:left;box-shadow:0 30px 60px rgba(0,0,0,.4);transform:rotate(-1deg);font-family:Caveat,cursive;font-size:clamp(24px,4.6vw,30px);line-height:1.35;min-height:340px}
+.letter p{margin:0 0 .6em;white-space:pre-wrap}
+.cursor{display:inline-block;width:2px;height:1em;background:var(--paperInk);vertical-align:-.15em;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* cake */
+.cake{width:min(80vw,360px)}
+.cake svg{width:100%;height:auto;overflow:visible}
+.candle{cursor:pointer}
+.flame{transform-box:fill-box;transform-origin:50% 100%;animation:flick .5s ease-in-out infinite alternate}
+@keyframes flick{to{transform:scaleY(1.15) scaleX(.9)}}
+.out .flame{display:none}
+.smoke{opacity:0}
+.out .smoke{animation:smoke 1.4s ease-out forwards}
+@keyframes smoke{0%{opacity:.8;transform:translateY(0)}100%{opacity:0;transform:translateY(-30px)}}
+#wish{min-height:1.6em;font-family:Caveat,cursive;font-size:30px;color:var(--gold)}
+
+/* stars */
+.field{position:relative;width:min(94vw,760px);height:min(70vw,420px);min-height:300px;border-radius:24px;background:radial-gradient(ellipse at 50% 120%,#3b2a7a 0%,var(--bg2) 55%,transparent 80%)}
+.star{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;background:none;border:0;padding:0;display:grid;place-items:center}
+.star svg{width:26px;height:26px;fill:var(--gold);filter:drop-shadow(0 0 8px rgba(255,200,97,.8));transition:transform .3s}
+.star:hover svg{transform:scale(1.3) rotate(15deg)}
+.star.seen svg{fill:var(--rose);filter:drop-shadow(0 0 8px rgba(255,143,177,.8))}
+.reason{min-height:5.5em;max-width:30em;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:18px 24px;font-size:19px;display:flex;align-items:center;justify-content:center}
+.count{font-size:14px;color:var(--soft)}
+
+/* coupons */
+.coupons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;width:min(94vw,820px)}
+.coupon{position:relative;aspect-ratio:3/4;border:0;border-radius:18px;padding:0;background:transparent;perspective:800px}
+.coupon .in{position:absolute;inset:0;transition:transform .7s;transform-style:preserve-3d}
+.coupon.flip .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px}
+.front{background:linear-gradient(160deg,var(--rose),#c95d8b);color:#fff;box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.front svg{width:56px;height:56px}
+.back{background:var(--paper);color:var(--paperInk);transform:rotateY(180deg);border:2px dashed var(--rose)}
+.back b{font-family:"Yeseva One",serif;font-weight:400;font-size:20px;line-height:1.15}
+.back small{font-size:14px}
+@media(max-width:600px){.coupons{grid-template-columns:minmax(0,1fr);max-width:320px}.coupon{aspect-ratio:5/3}}
+
+.big{font-size:clamp(46px,11vw,96px);color:var(--gold)}
+.note{font-size:13px;color:var(--soft);opacity:.7}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<canvas id="confetti"></canvas>
+<main>
+
+<section class="band" id="s1">
+  <p class="hint">Something came for you today, Vinita</p>
+  <h1>Happy Birthday, Vinita</h1>
+  <button id="env" class="float" aria-label="Open the envelope">
+    <svg viewBox="0 0 300 200" aria-hidden="true">
+      <defs><linearGradient id="eg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8ee"/><stop offset="1" stop-color="#f1dfcf"/></linearGradient></defs>
+      <ellipse cx="150" cy="212" rx="120" ry="10" fill="#000" opacity=".3"/>
+      <rect x="10" y="10" width="280" height="190" rx="10" fill="url(#eg)"/>
+      <path d="M10 200 L150 105 L290 200Z" fill="#ead3c0"/>
+      <path d="M10 10 L10 200 L130 110Z" fill="#f3e3d4"/><path d="M290 10 L290 200 L170 110Z" fill="#f3e3d4"/>
+      <path id="flap" d="M10 12 L150 120 L290 12 Z" fill="#f7e8da" stroke="#e2cbb7" stroke-width="1"/>
+      <g id="seal"><circle cx="150" cy="118" r="22" fill="#d9466f"/><path d="M150 128c-10-7-15-12-15-18a7 7 0 0 1 15-3 7 7 0 0 1 15 3c0 6-5 11-15 18z" fill="#ffd0dd"/></g>
+    </svg>
+  </button>
+  <p class="hint">Tap the envelope</p>
+</section>
+
+<section class="band locked" id="s2">
+  <div class="letter" id="letter" aria-live="polite"></div>
+  <button class="btn locked" id="toCake">Turn the page</button>
+</section>
+
+<section class="band locked" id="s3">
+  <h2>Make a wish first</h2>
+  <p class="sub">Then blow out the candles. Tap each one.</p>
+  <div class="cake">
+    <svg viewBox="0 0 300 260" id="cakeSvg" aria-label="Birthday cake with candles">
+      <ellipse cx="150" cy="248" rx="140" ry="12" fill="#000" opacity=".3"/>
+      <ellipse cx="150" cy="238" rx="135" ry="14" fill="#e9e1f7"/>
+      <rect x="40" y="170" width="220" height="66" rx="8" fill="#ff8fb1"/>
+      <rect x="40" y="170" width="220" height="14" fill="#ffd0dd"/>
+      <path d="M40 184 q18 18 36 0 t36 0 t36 0 t36 0 t36 0 t40 0" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+      <rect x="66" y="112" width="168" height="60" rx="8" fill="#8f6fe0"/>
+      <rect x="66" y="112" width="168" height="12" fill="#b49cf0"/>
+      <g fill="#ffc861"><circle cx="90" cy="148" r="4"/><circle cx="130" cy="152" r="4"/><circle cx="170" cy="146" r="4"/><circle cx="210" cy="150" r="4"/><circle cx="80" cy="210" r="4"/><circle cx="150" cy="214" r="4"/><circle cx="220" cy="208" r="4"/></g>
+      <g id="candles"></g>
+    </svg>
+  </div>
+  <div id="wish" aria-live="polite"></div>
+  <button class="btn locked" id="toSky">There's more</button>
+</section>
+
+<section class="band locked" id="s4">
+  <h2>A sky full of reasons</h2>
+  <p class="sub">Every star is one reason I'm crazy about you. Tap them all. Yes, all of them.</p>
+  <div class="field" id="field"></div>
+  <div class="reason" id="reason" aria-live="polite">Tap a star ✦</div>
+  <div class="count" id="count"></div>
+  <button class="btn locked" id="toGifts">Open your gifts</button>
+</section>
+
+<section class="band locked" id="s5">
+  <h2>Three little gifts</h2>
+  <p class="sub">Tap to unwrap. Each one is a promise, redeemable whenever you like.</p>
+  <div class="coupons" id="coupons"></div>
+  <button class="btn locked" id="toEnd">One last thing</button>
+</section>
+
+<section class="band locked" id="s6">
+  <p class="hint">From Akshat, with all my heart</p>
+  <h1 class="big">Happy Birthday, Vinita</h1>
+  <p class="sub">I hope this year is as kind to you as you are to everyone around you. Here's to more laughs, more late-night calls, more adventures, and a lot more of our endless conversations.</p>
+  <button class="btn ghost" id="again">Celebrate again</button>
+  </section>
+</main>
+
+<script>
+{
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+
+const LETTER = [
+  "Dear Vinita,",
+  "Today the world got a little luckier, because it's the day you arrived in it.",
+  "I wanted to give you something no one else could, so I made you this little corner of the internet. Just for you. No one else is allowed in. I checked.",
+  "You make ordinary days feel lighter. You make my phone the most interesting thing in the room. And you make me smile like an idiot without even trying. People have noticed. It's embarrassing. I don't care.",
+  "So take a few minutes. Open it slowly. Every single bit of it is for you.",
+  "Your favourite distraction (hopefully),\nAkshat"
+];
+const REASONS = [
+  "Your laugh. I would embarrass myself in public daily just to hear it.",
+  "You remember the tiniest things I say, which is honestly a little terrifying.",
+  "You make Thane sound like Paris, and I'm starting to believe it.",
+  "You're the first person I want to tell everything to. Even the boring stuff. Especially the boring stuff.",
+  "You can win any argument with one look. I've stopped trying. I've accepted my fate.",
+  "Your 'good morning' texts have more power over my mood than my coffee.",
+  "You're kind in a way that makes everyone around you softer.",
+  "Even the stars agreed on us. The pandit just needed a second look.",
+  "You make me want to plan things. Me. Planning things. Unbelievable.",
+  "I've started saying 'Vinita would love this' about random things. Often. Out loud.",
+  "You're so pretty it's frankly unfair to everyone else.",
+  "Because there's only one of you, and somehow I got lucky enough to know her."
+];
+const GIFTS = [
+  {t:"One full day, entirely your plan", d:"Your plan, your rules. I'll hold the bags and not complain. Much."},
+  {t:"Dinner anywhere you want", d:"Dessert included. Second dessert also included. No questions asked."},
+  {t:"Unlimited 'you were right' card", d:"Valid forever. Redeemable in any argument. I'll regret this."}
+];
+
+/* background stars */
+const sky = $('sky'), sc = sky.getContext('2d');
+let dots = [];
+const sizeSky = () => {
+  sky.width = innerWidth * devicePixelRatio; sky.height = innerHeight * devicePixelRatio;
+  dots = Array.from({length: Math.round(innerWidth * innerHeight / 9000)}, () => ({
+    x: Math.random() * sky.width, y: Math.random() * sky.height,
+    r: (Math.random() * 1.3 + .3) * devicePixelRatio, p: Math.random() * 6.28
+  }));
+};
+const drawSky = t => {
+  sc.clearRect(0, 0, sky.width, sky.height);
+  for (const d of dots) {
+    sc.globalAlpha = .35 + .4 * Math.sin(t / 900 + d.p) ** 2;
+    sc.fillStyle = '#fff'; sc.beginPath(); sc.arc(d.x, d.y, d.r, 0, 6.28); sc.fill();
+  }
+  if (!reduce) requestAnimationFrame(drawSky);
+};
+sizeSky(); requestAnimationFrame(drawSky);
+const skyRO = new ResizeObserver(sizeSky); skyRO.observe(document.body);
+
+/* confetti */
+const cf = $('confetti'), cc = cf.getContext('2d');
+let bits = [], running = false;
+const COLORS = ['#ffc861', '#ff8fb1', '#b49cf0', '#fff8ee', '#7fd8ff'];
+const burst = (n = 160) => {
+  if (reduce) return;
+  cf.width = innerWidth; cf.height = innerHeight;
+  for (let i = 0; i < n; i++) bits.push({
+    x: innerWidth / 2 + (Math.random() - .5) * 120, y: innerHeight * .45,
+    vx: (Math.random() - .5) * 14, vy: -Math.random() * 14 - 4,
+    w: 6 + Math.random() * 6, h: 4 + Math.random() * 4,
+    a: Math.random() * 6.28, va: (Math.random() - .5) * .3,
+    c: COLORS[i % COLORS.length], life: 0
+  });
+  if (!running) { running = true; requestAnimationFrame(tick); }
+};
+const tick = () => {
+  cc.clearRect(0, 0, cf.width, cf.height);
+  bits = bits.filter(b => b.y < cf.height + 20 && b.life < 400);
+  for (const b of bits) {
+    b.vy += .3; b.vx *= .99; b.x += b.vx; b.y += b.vy; b.a += b.va; b.life++;
+    cc.save(); cc.translate(b.x, b.y); cc.rotate(b.a); cc.fillStyle = b.c;
+    cc.fillRect(-b.w / 2, -b.h / 2, b.w, b.h); cc.restore();
+  }
+  if (bits.length) requestAnimationFrame(tick); else running = false;
+};
+
+const reveal = id => { const s = $(id); s.classList.remove('locked'); setTimeout(() => s.scrollIntoView({behavior: reduce ? 'auto' : 'smooth'}), 60); };
+const show = id => $(id).classList.remove('locked');
+
+/* 1. envelope */
+$('env').addEventListener('click', () => {
+  const e = $('env'); if (e.classList.contains('open')) return;
+  e.classList.add('open'); e.classList.remove('float');
+  setTimeout(() => { reveal('s2'); typeLetter(); }, reduce ? 0 : 900);
+}, {once: false});
+
+/* 2. letter */
+const typeLetter = () => {
+  const box = $('letter'); box.innerHTML = '';
+  if (reduce) { box.innerHTML = LETTER.map(l => '<p></p>').join(''); [...box.children].forEach((p, i) => p.textContent = LETTER[i]); show('toCake'); return; }
+  let li = 0, ci = 0, p = null;
+  const cur = document.createElement('span'); cur.className = 'cursor';
+  const step = () => {
+    if (li >= LETTER.length) { cur.remove(); show('toCake'); return; }
+    if (!p) { p = document.createElement('p'); box.appendChild(p); }
+    ci++; p.textContent = LETTER[li].slice(0, ci); p.appendChild(cur);
+    if (ci >= LETTER[li].length) { li++; ci = 0; p = null; setTimeout(step, 450); }
+    else setTimeout(step, 32);
+  };
+  step();
+};
+$('toCake').addEventListener('click', () => reveal('s3'));
+
+/* 3. cake */
+const N = 5, g = $('candles');
+g.innerHTML = Array.from({length: N}, (_, i) => {
+  const x = 92 + i * 29, col = ['#ffc861', '#7fd8ff', '#ff8fb1', '#b9f28c', '#fff8ee'][i];
+  return `<g class="candle" tabindex="0" role="button" aria-label="Candle ${i + 1}">
+    <rect x="${x - 16}" y="40" width="32" height="76" fill="transparent"/>
+    <rect x="${x - 5}" y="72" width="10" height="42" rx="3" fill="${col}"/>
+    <path d="M${x - 5} 82 l10 -6 M${x - 5} 96 l10 -6 M${x - 5} 110 l10 -6" stroke="#fff" stroke-width="2" opacity=".6"/>
+    <line x1="${x}" y1="72" x2="${x}" y2="64" stroke="#3a2a4a" stroke-width="2"/>
+    <path class="flame" d="M${x} 42 c8 10 8 18 0 22 c-8 -4 -8 -12 0 -22z" fill="#ffc861"/>
+    <path class="flame" d="M${x} 52 c4 6 4 9 0 11 c-4 -2 -4 -5 0 -11z" fill="#fff3c4"/>
+    <circle class="smoke" cx="${x}" cy="58" r="5" fill="#ccc"/>
+  </g>`;
+}).join('');
+let blown = 0;
+const blow = c => {
+  if (c.classList.contains('out')) return;
+  c.classList.add('out'); blown++;
+  if (blown === N) {
+    $('wish').textContent = 'Your wish is on its way, Vinita ✨';
+    burst(); show('toSky');
+  }
+};
+g.querySelectorAll('.candle').forEach(c => {
+  c.addEventListener('click', () => blow(c));
+  c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); blow(c); } });
+});
+$('toSky').addEventListener('click', () => reveal('s4'));
+
+/* 4. stars */
+const POS = [[12,22],[30,12],[50,26],[70,10],[88,24],[20,52],[42,58],[62,46],[82,56],[10,82],[52,84],[86,82]];
+const field = $('field'), seen = new Set();
+field.innerHTML = REASONS.map((_, i) => `<button class="star" style="left:${POS[i][0]}%;top:${POS[i][1]}%" data-i="${i}" aria-label="Reason ${i + 1}"><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.6l-6.4 3.5 1.4-7.1-5.3-5 7.2-.9z"/></svg></button>`).join('');
+const updCount = () => $('count').textContent = `${seen.size} of ${REASONS.length} found`;
+updCount();
+field.addEventListener('click', e => {
+  const b = e.target.closest('.star'); if (!b) return;
+  const i = +b.dataset.i; b.classList.add('seen'); seen.add(i);
+  $('reason').textContent = REASONS[i]; updCount();
+  if (seen.size === REASONS.length) { $('count').textContent = 'All 12. And there are a million more where these came from.'; burst(90); show('toGifts'); }
+  else if (seen.size >= 6) show('toGifts');
+});
+$('toGifts').addEventListener('click', () => reveal('s5'));
+
+/* 5. coupons */
+const giftSvg = '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"><rect x="8" y="26" width="48" height="30" rx="3"/><rect x="5" y="18" width="54" height="10" rx="2"/><path d="M32 18v38"/><path d="M32 18c-6-10-18-8-14 0M32 18c6-10 18-8 14 0"/></svg>';
+$('coupons').innerHTML = GIFTS.map((_, i) => `<button class="coupon" data-i="${i}" aria-label="Unwrap gift ${i + 1}"><span class="in"><span class="face front">${giftSvg}<span>Gift ${i + 1}</span></span><span class="face back"><b></b><small></small></span></span></button>`).join('');
+$('coupons').querySelectorAll('.coupon').forEach(c => {
+  const gft = GIFTS[+c.dataset.i];
+  c.querySelector('b').textContent = gft.t; c.querySelector('small').textContent = gft.d;
+});
+let opened = 0;
+$('coupons').addEventListener('click', e => {
+  const c = e.target.closest('.coupon'); if (!c || c.classList.contains('flip')) return;
+  c.classList.add('flip'); opened++;
+  if (opened === GIFTS.length) show('toEnd');
+});
+$('toEnd').addEventListener('click', () => { reveal('s6'); setTimeout(() => burst(220), 500); });
+
+/* 6. replay */
+$('again').addEventListener('click', () => burst(220));
+}
+</script>
+</body>
+</html>
